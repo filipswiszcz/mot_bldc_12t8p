@@ -1,0 +1,5 @@
+lib/** linguist-vendored
+*.bat linguist-vendored
+*.sh linguist-vendored
+*.cmake linguist-vendored
+CMakeLists.txt linguist-vendored
