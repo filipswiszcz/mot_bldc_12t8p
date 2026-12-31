@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
+set(PICO_BOARD pico2_w)
+
 include(pico_sdk_import.cmake)
 
 project(device C CXX ASM)
@@ -15,7 +17,7 @@ add_executable(device
 
 target_include_directories(device PRIVATE ${CMAKE_CURRENT_LIST_DIR}/lib)
 
-target_link_libraries(device pico_stdlib hardware_pwm)
+target_link_libraries(device pico_stdlib hardware_pwm pico_cyw43_arch_none)
 
 pico_enable_stdio_usb(device 1)
 pico_enable_stdio_uart(device 0)

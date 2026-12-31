@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "pico/stdlib.h"
+#include "pico/cyw43_arch.h"
 #include "hardware/pwm.h"
 
 #define PIN_U 13
@@ -23,21 +24,25 @@ void init_pwn_pin(uint32_t pin) {
 int32_t main(void) {
     stdio_init_all();
 
+    uint8_t is_led_ok = (cyw43_arch_init() == 0);
+    uint8_t led_state = 0U;
+    uint32_t led_counter = 0U;
+
     init_pwn_pin(PIN_U);
     init_pwn_pin(PIN_V);
     init_pwn_pin(PIN_W);
 
     float angle = 0.0f;
-    float step = 0.05f; // speed
-    float amplitude = 0.35f; // power/torque
+    float step = 0.02f; // speed !Wohoo it works
+    float amplitude = 0.9f; // power/torque !Wohoooo x2
 
     float two_PI = 6.2831853f;
     float offset = (two_PI / 3.0f); // (two PI / 3) = 120 deg
 
     while (true) {
         float du = 0.5f + 0.5f * amplitude * sinf(angle);
-        float dv = 0.5f + 0.5f * amplitude * sinf(angle + offset);
-        float dw = 0.5f + 0.5f * amplitude * sinf(angle + 2.0f * offset);
+        float dv = 0.5f + 0.5f * amplitude * sinf(angle - offset);
+        float dw = 0.5f + 0.5f * amplitude * sinf(angle - 2.0f * offset);
 
         pwm_set_gpio_level(PIN_U, (uint16_t) (du * PWM_TOP));
         pwm_set_gpio_level(PIN_V, (uint16_t) (dv * PWM_TOP));
@@ -48,7 +53,12 @@ int32_t main(void) {
             angle -= two_PI;
         }
 
-        sleep_ms(2);
+        if (is_led_ok && ++led_counter >= 1000U) {
+            cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, (led_state = !led_state));
+            led_counter = 0U;
+        }
+
+        sleep_ms(1);
     }
 
     return 0;
