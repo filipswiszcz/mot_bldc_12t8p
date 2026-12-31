@@ -17,7 +17,7 @@ add_executable(device
 
 target_include_directories(device PRIVATE ${CMAKE_CURRENT_LIST_DIR}/lib)
 
-target_link_libraries(device pico_stdlib hardware_pwm pico_cyw43_arch_none)
+target_link_libraries(device pico_stdlib pico_multicore pico_cyw43_arch_lwip_threadsafe_background hardware_pwm)
 
 pico_enable_stdio_usb(device 1)
 pico_enable_stdio_uart(device 0)
