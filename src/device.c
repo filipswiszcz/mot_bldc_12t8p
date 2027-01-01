@@ -21,8 +21,8 @@
 #define PORT 4242
 
 enum opcode {
-    CMD_NONE = 0x00,
-    CMD_LEFT = 0x01,
+    CMD_NONE  = 0x00,
+    CMD_LEFT  = 0x01,
     CMD_RIGHT = 0x02
 };
 
@@ -93,10 +93,15 @@ void motor_tick(void) {
 static void udp_recv_cb(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, u16_t port) {
     (void) arg; (void) pcb; (void) addr; (void) port;
     if (p != NULL && p->len >= 1) {
-        uint8_t opcode = ((uint8_t*) p->payload)[0];
-        if (opcode == CMD_NONE || opcode == CMD_LEFT || opcode == CMD_RIGHT) {
-            g_cmd = opcode;
-            g_time_of_last_cmd = to_ms_since_boot(get_absolute_time());
+        uint8_t opcode = ((uint8_t *) p->payload)[0];
+        if (opcode == CMD_NONE) {
+            g_cmd = CMD_NONE;
+        } else if (opcode == CMD_LEFT || opcode == CMD_RIGHT) {
+            if (g_cmd == opcode) {
+                g_cmd = CMD_NONE;
+            } else {
+                g_cmd = opcode;
+            }
         }
     }
     if (p != NULL) {
@@ -127,43 +132,6 @@ int32_t main(void) {
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, (led_state = !led_state));
         sleep_ms(1000);
     }
-
-    // uint8_t is_led_ok = (cyw43_arch_init() == 0);
-    // uint8_t led_state = 0U;
-    // uint32_t led_counter = 0U;
-
-    // init_pwn_pin(PIN_U);
-    // init_pwn_pin(PIN_V);
-    // init_pwn_pin(PIN_W);
-
-    // float two_PI = 6.2831853f;
-    // float offset = (two_PI / 3.0f); // (two PI / 3) = 120 deg
-
-    // float angle = 0.0f;
-    // float step = 0.02f; // speed !Wohoo it works
-    // float amplitude = 0.9f; // power/torque !Wohoooo x2
-
-    // while (1) {
-    //     float du = 0.5f + 0.5f * amplitude * sinf(angle);
-    //     float dv = 0.5f + 0.5f * amplitude * sinf(angle - offset);
-    //     float dw = 0.5f + 0.5f * amplitude * sinf(angle - 2.0f * offset);
-
-    //     pwm_set_gpio_level(PIN_U, (uint16_t) (du * PWM_TOP));
-    //     pwm_set_gpio_level(PIN_V, (uint16_t) (dv * PWM_TOP));
-    //     pwm_set_gpio_level(PIN_W, (uint16_t) (dw * PWM_TOP));
-
-    //     angle += step;
-    //     if (angle >= two_PI) {
-    //         angle -= two_PI;
-    //     }
-
-    //     if (is_led_ok && ++led_counter >= 1000U) {
-    //         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, (led_state = !led_state));
-    //         led_counter = 0U;
-    //     }
-
-    //     sleep_ms(1);
-    // }
 
     return 0;
 }
